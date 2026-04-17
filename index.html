@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SupplierHub — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Sora:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --nav-bg:#0A1628;
+  --nav-hover:rgba(255,255,255,0.07);
+  --nav-active:#1A6BF5;
+  --nav-border:rgba(255,255,255,0.08);
+  --accent:#1A6BF5;
+  --accent-light:#E8F0FE;
+  --accent-mid:#4D8EF8;
+  --verified-bg:#D1FAE5;
+  --verified-text:#065F46;
+  --verified-dot:#059669;
+  --pending-bg:#FEF3C7;
+  --pending-text:#92400E;
+  --new-bg:#EFF6FF;
+  --new-text:#1D4ED8;
+  --danger:#DC2626;
+  --star:#F59E0B;
+  --bg-page:#F0F2F5;
+  --bg-white:#FFFFFF;
+  --bg-surface:#F7F8FA;
+  --border:#E4E7EC;
+  --border-mid:#D0D5DD;
+  --text-primary:#0F1728;
+  --text-secondary:#5A6478;
+  --text-muted:#9AA3B2;
+  --font-body:'DM Sans',sans-serif;
+  --font-head:'Sora',sans-serif;
+  --sidebar-w:230px;
+  --topbar-h:60px;
+  --radius:10px;
+  --radius-lg:14px;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.08);
+}
+html,body{height:100%;font-family:var(--font-body);font-size:14px;color:var(--text-primary);background:var(--bg-page)}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--sidebar-w);background:var(--nav-bg);display:flex;flex-direction:column;flex-shrink:0;transition:transform 0.25s ease}
+.main-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:var(--topbar-h);background:var(--bg-white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px;flex-shrink:0;box-shadow:var(--shadow)}
+.content-area{flex:1;overflow-y:auto;padding:22px;background:var(--bg-page)}
+
+/* ── SIDEBAR ── */
+.logo-area{padding:18px 18px 16px;border-bottom:1px solid var(--nav-border)}
+.logo-mark{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:#1A6BF5;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:18px;height:18px}
+.logo-text{font-family:var(--font-head);color:#fff;font-size:15px;font-weight:700;letter-spacing:-0.3px;line-height:1}
+.logo-sub{font-size:9px;color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+.nav-section-label{padding:16px 16px 6px;font-size:9px;color:rgba(255,255,255,0.28);letter-spacing:1.3px;text-transform:uppercase;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:1px 8px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,0.52);font-size:13px;font-weight:400;transition:all 0.15s;text-decoration:none;user-select:none}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:0.8}
+.nav-item:hover{background:var(--nav-hover);color:rgba(255,255,255,0.85)}
+.nav-item.active{background:#1A6BF5;color:#fff;font-weight:500}
+.nav-item.active svg{opacity:1}
+.nav-badge{margin-left:auto;background:rgba(255,255,255,0.13);color:rgba(255,255,255,0.65);font-size:10px;padding:2px 7px;border-radius:20px;font-weight:500}
+.nav-item.active .nav-badge{background:rgba(255,255,255,0.22);color:#fff}
+
+.sidebar-footer{margin-top:auto;padding:12px 8px;border-top:1px solid var(--nav-border)}
+.user-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background 0.15s}
+.user-row:hover{background:var(--nav-hover)}
+.avatar{width:32px;height:32px;border-radius:50%;background:#1A6BF5;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.user-name{font-size:12px;color:rgba(255,255,255,0.82);font-weight:500;line-height:1.2}
+.user-role{font-size:10px;color:rgba(255,255,255,0.32);margin-top:1px}
+.user-chevron{margin-left:auto;color:rgba(255,255,255,0.25)}
+
+/* ── TOPBAR ── */
+.topbar-left{display:flex;align-items:center;gap:12px}
+.hamburger{display:none;width:36px;height:36px;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:transparent;color:var(--text-secondary)}
+.page-title{font-family:var(--font-head);font-size:16px;font-weight:600;color:var(--text-primary)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;padding:0 12px;height:36px;width:240px;transition:border 0.15s}
+.search-bar:focus-within{border-color:var(--accent)}
+.search-bar input{border:none;background:transparent;font-size:13px;color:var(--text-primary);outline:none;width:100%;font-family:var(--font-body)}
+.search-bar input::placeholder{color:var(--text-muted)}
+.icon-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--bg-surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;position:relative;transition:background 0.15s}
+.icon-btn:hover{background:var(--bg-page)}
+.icon-btn svg{width:16px;height:16px;color:var(--text-secondary)}
+.notif-dot{position:absolute;top:7px;right:7px;width:6px;height:6px;background:#EF4444;border-radius:50%;border:1.5px solid var(--bg-white)}
+.btn-primary{display:flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:0 14px;height:36px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-body);white-space:nowrap;transition:background 0.15s}
+.btn-primary:hover{background:#1558d4}
+
+/* ── STATS GRID ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat-card{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow)}
+.stat-icon-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stat-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.stat-icon.blue{background:#EBF2FE}
+.stat-icon.green{background:#D1FAE5}
+.stat-icon.orange{background:#FEF3C7}
+.stat-icon.purple{background:#EDE9FE}
+.stat-icon svg{width:17px;height:17px}
+.stat-icon.blue svg{color:#1A6BF5}
+.stat-icon.green svg{color:#059669}
+.stat-icon.orange svg{color:#D97706}
+.stat-icon.purple svg{color:#7C3AED}
+.stat-trend{font-size:11px;font-weight:500;padding:3px 7px;border-radius:20px}
+.stat-trend.up{background:#D1FAE5;color:#065F46}
+.stat-trend.warn{background:#FEF3C7;color:#92400E}
+.stat-value{font-family:var(--font-head);font-size:26px;font-weight:700;color:var(--text-primary);line-height:1;margin-bottom:4px}
+.stat-label{font-size:12px;color:var(--text-secondary)}
+
+/* ── SECTION HEADER ── */
+.section-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-family:var(--font-head);font-size:14px;font-weight:600;color:var(--text-primary)}
+
+/* ── TABS ── */
+.tab-row{display:flex;gap:2px;background:var(--bg-white);border:1px solid var(--border);border-radius:9px;padding:3px;width:fit-content;margin-bottom:16px}
+.tab{padding:6px 16px;border-radius:7px;font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;transition:all 0.15s;user-select:none}
+.tab.active{background:var(--accent);color:#fff;box-shadow:0 1px 4px rgba(26,107,245,0.3)}
+.tab:hover:not(.active){background:var(--bg-surface)}
+
+/* ── FILTERS ── */
+.filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filter-chip{display:flex;align-items:center;gap:5px;padding:6px 11px;background:var(--bg-white);border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--text-secondary);cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.filter-chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.filter-chip svg{width:11px;height:11px}
+
+/* ── TABLE ── */
+.table-card{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow)}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.table-title{font-size:13px;font-weight:600;color:var(--text-primary)}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:700px}
+thead tr{background:#FAFBFC}
+th{padding:10px 16px;text-align:left;font-size:10px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 16px;font-size:12.5px;color:var(--text-primary);border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#F8FAFE}
+.supplier-cell{display:flex;align-items:center;gap:10px}
+.supplier-initials{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.si-blue{background:#EBF2FE;color:#1A6BF5}
+.si-teal{background:#D1FAE5;color:#065F46}
+.si-orange{background:#FEF3C7;color:#92400E}
+.si-purple{background:#EDE9FE;color:#6D28D9}
+.supplier-name{font-weight:600;font-size:13px;color:var(--text-primary);line-height:1.2}
+.supplier-cat{font-size:10px;color:var(--text-muted);margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
+.badge.verified{background:var(--verified-bg);color:var(--verified-text)}
+.badge.pending{background:var(--pending-bg);color:var(--pending-text)}
+.badge.new-badge{background:var(--new-bg);color:var(--new-text)}
+.stars-row{display:flex;align-items:center;gap:4px}
+.stars{color:var(--star);font-size:13px;letter-spacing:-1.5px}
+.stars .dim{color:#DDE1EA}
+.rating-num{font-size:12px;font-weight:600;color:var(--text-primary)}
+.rating-count{font-size:10px;color:var(--text-muted)}
+.action-btn{padding:5px 12px;border:1px solid var(--border-mid);border-radius:7px;background:transparent;font-size:11px;color:var(--text-secondary);cursor:pointer;font-family:var(--font-body);font-weight:500;transition:all 0.15s;white-space:nowrap}
+.action-btn:hover{background:var(--bg-surface);border-color:var(--text-secondary)}
+.action-btn.approve{border-color:#059669;color:#059669}
+.action-btn.approve:hover{background:var(--verified-bg)}
+.action-btn.danger{border-color:var(--danger);color:var(--danger)}
+.action-btn.danger:hover{background:#FEF2F2}
+.unspsc-code{font-size:10px;color:var(--text-muted);font-family:monospace;background:var(--bg-surface);padding:2px 6px;border-radius:4px;display:inline-block}
+
+/* ── BOTTOM GRID ── */
+.bottom-grid{display:grid;grid-template-columns:1fr 340px;gap:16px;margin-top:16px}
+.panel{background:var(--bg-white);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow)}
+.panel-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.panel-title{font-size:13px;font-weight:600;color:var(--text-primary)}
+
+/* ── REVIEW ITEMS ── */
+.review-item{padding:14px 18px;border-bottom:1px solid var(--border)}
+.review-item:last-child{border-bottom:none}
+.rev-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.rev-company{font-size:12px;font-weight:600;color:var(--text-primary)}
+.rev-supplier-name{font-size:11px;color:var(--text-muted);margin-top:1px}
+.proof-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;padding:3px 8px;border-radius:5px;font-weight:500;white-space:nowrap}
+.rev-body{font-size:11.5px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px}
+.rev-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── TAXONOMY ── */
+.tax-item{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;border-bottom:1px solid var(--border)}
+.tax-item:last-child{border-bottom:none}
+.tax-left{display:flex;align-items:center;gap:10px}
+.tax-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.tax-name{font-size:12.5px;font-weight:500;color:var(--text-primary)}
+.tax-code{font-size:10px;color:var(--text-muted);font-family:monospace;margin-top:1px}
+.tax-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.tax-count{font-size:12px;font-weight:600;color:var(--text-primary)}
+.tax-label{font-size:10px;color:var(--text-muted)}
+.tax-bar-wrap{width:80px;height:4px;background:var(--bg-surface);border-radius:4px;overflow:hidden;margin-top:4px}
+.tax-bar{height:100%;border-radius:4px}
+
+/* ── MOBILE OVERLAY ── */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:99}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1200px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .bottom-grid{grid-template-columns:1fr}
+}
+@media(max-width:900px){
+  .search-bar{width:180px}
+  .btn-primary span{display:none}
+}
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;height:100%;z-index:100;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.show{display:block}
+  .hamburger{display:flex}
+  .main-wrap{width:100%}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .search-bar{width:150px}
+  .content-area{padding:14px}
+  .bottom-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat-value{font-size:22px}
+  .topbar{padding:0 14px}
+  .search-bar{display:none}
+  .table-header{flex-direction:column;align-items:flex-start}
+  .page-title{font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+  <!-- ── SIDEBAR ── -->
+  <nav class="sidebar" id="sidebar">
+    <div class="logo-area">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg viewBox="0 0 18 18" fill="none">
+            <rect x="1" y="1" width="7" height="7" rx="2" fill="white" fill-opacity="0.9"/>
+            <rect x="10" y="1" width="7" height="7" rx="2" fill="white" fill-opacity="0.5"/>
+            <rect x="1" y="10" width="7" height="7" rx="2" fill="white" fill-opacity="0.5"/>
+            <rect x="10" y="10" width="7" height="7" rx="2" fill="white" fill-opacity="0.25"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-text">SupplierHub</div>
+          <div class="logo-sub">B2B Directory Platform</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item active" href="#">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="5.5" height="5.5" rx="1.5"/><rect x="9.5" y="1" width="5.5" height="5.5" rx="1.5"/><rect x="1" y="9.5" width="5.5" height="5.5" rx="1.5"/><rect x="9.5" y="9.5" width="5.5" height="5.5" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="5.5" r="3"/><path d="M2.5 14c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/></svg>
+      Suppliers
+      <span class="nav-badge">1,248</span>
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+      Smart Search
+    </a>
+
+    <div class="nav-section-label">Reviews</div>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2l1.8 3.5 3.9.6-2.8 2.7.7 3.9L8 10.9l-3.6 1.8.7-3.9L2.3 6.1l3.9-.6z"/></svg>
+      Pending Reviews
+      <span class="nav-badge">14</span>
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8l4 4 8-8"/></svg>
+      Approved Reviews
+    </a>
+
+    <div class="nav-section-label">Configuration</div>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.1 3.1l1.4 1.4M11.5 11.5l1.4 1.4M3.1 12.9l1.4-1.4M11.5 4.5l1.4-1.4"/></svg>
+      Taxonomy (UNSPSC)
+    </a>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="3" width="14" height="11" rx="2"/><path d="M5 3V1M11 3V1M1 7h14"/></svg>
+      Settings
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar">AM</div>
+        <div>
+          <div class="user-name">Admin Manager</div>
+          <div class="user-role">Platform Admin</div>
+        </div>
+        <div class="user-chevron">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── MAIN WRAP ── -->
+  <div class="main-wrap">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+        </button>
+        <div class="page-title">Admin Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-bar">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#9AA3B2" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+          <input type="text" placeholder="Search suppliers…" />
+        </div>
+        <div class="icon-btn">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2a5 5 0 00-5 5v2.5L2 11h12l-1-1.5V7a5 5 0 00-5-5zM6.5 13.5a1.5 1.5 0 003 0"/></svg>
+          <span class="notif-dot"></span>
+        </div>
+        <button class="btn-primary">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
+          <span>Add Supplier</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="content-area">
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon-row">
+            <div class="stat-icon blue">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="5.5" r="3"/><path d="M2.5 14c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5"/></svg>
+            </div>
+            <span class="stat-trend up">+38 this month</span>
+          </div>
+          <div class="stat-value">1,248</div>
+          <div class="stat-label">Total Suppliers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-row">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2l1.8 3.5 3.9.6-2.8 2.7.7 3.9L8 10.9l-3.6 1.8.7-3.9L2.3 6.1l3.9-.6z"/></svg>
+            </div>
+            <span class="stat-trend up">89% approval rate</span>
+          </div>
+          <div class="stat-value">4,731</div>
+          <div class="stat-label">Verified Reviews</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-row">
+            <div class="stat-icon orange">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.5"/></svg>
+            </div>
+            <span class="stat-trend warn">Needs review</span>
+          </div>
+          <div class="stat-value">14</div>
+          <div class="stat-label">Pending Approval</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon-row">
+            <div class="stat-icon purple">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M5 3V2M11 3V2M2 7h12"/></svg>
+            </div>
+            <span class="stat-trend up">+12 this week</span>
+          </div>
+          <div class="stat-value">862</div>
+          <div class="stat-label">Active Buyers</div>
+        </div>
+      </div>
+
+      <!-- Tabs + Table -->
+      <div class="tab-row">
+        <div class="tab active">All Suppliers</div>
+        <div class="tab">Pending Reviews</div>
+        <div class="tab">Taxonomy</div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Registered Suppliers</div>
+          <div class="filter-row">
+            <div class="filter-chip">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h12M5 8h6M7 12h2"/></svg>
+              Filter by Sector
+            </div>
+            <div class="filter-chip">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2l1.8 3.5 3.9.6-2.8 2.7.7 3.9L8 10.9l-3.6 1.8.7-3.9L2.3 6.1l3.9-.6z"/></svg>
+              By Rating
+            </div>
+            <div class="filter-chip">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M8 4.5v3.5l2 2"/></svg>
+              Region
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Supplier</th>
+                <th>UNSPSC Category</th>
+                <th>Region</th>
+                <th>Rating</th>
+                <th>Status</th>
+                <th>Reviews</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="supplier-cell">
+                    <div class="supplier-initials si-blue">AF</div>
+                    <div>
+                      <div class="supplier-name">Al-Faris Engineering Co.</div>
+                      <div class="supplier-cat">Civil &amp; Infrastructure</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="unspsc-code">72000000</span><br><span style="font-size:11px;color:var(--text-muted);margin-top:2px;display:inline-block">Construction &amp; Maintenance</span></td>
+                <td style="font-size:12.5px">Riyadh, KSA</td>
+                <td>
+                  <div class="stars-row">
+                    <div class="stars">★★★★<span class="dim">★</span></div>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px">4.2 · 142 reviews</div>
+                </td>
+                <td><span class="badge verified">✓ Verified</span></td>
+                <td style="font-weight:600;font-size:13px">142</td>
+                <td><button class="action-btn">View Profile</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="supplier-cell">
+                    <div class="supplier-initials si-teal">MT</div>
+                    <div>
+                      <div class="supplier-name">Mazaya Tech Solutions</div>
+                      <div class="supplier-cat">IT &amp; Digital Services</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="unspsc-code">81110000</span><br><span style="font-size:11px;color:var(--text-muted);margin-top:2px;display:inline-block">IT Services</span></td>
+                <td style="font-size:12.5px">Dubai, UAE</td>
+                <td>
+                  <div class="stars-row">
+                    <div class="stars">★★★★★</div>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px">4.8 · 87 reviews</div>
+                </td>
+                <td><span class="badge verified">✓ Verified</span></td>
+                <td style="font-weight:600;font-size:13px">87</td>
+                <td><button class="action-btn">View Profile</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="supplier-cell">
+                    <div class="supplier-initials si-orange">DS</div>
+                    <div>
+                      <div class="supplier-name">Delta Supply Chain LLC</div>
+                      <div class="supplier-cat">Logistics &amp; Warehousing</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="unspsc-code">78000000</span><br><span style="font-size:11px;color:var(--text-muted);margin-top:2px;display:inline-block">Transport Services</span></td>
+                <td style="font-size:12.5px">Cairo, Egypt</td>
+                <td>
+                  <div class="stars-row">
+                    <div class="stars">★★★<span class="dim">★★</span></div>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px">3.6 · 31 reviews</div>
+                </td>
+                <td><span class="badge pending">⏳ Pending</span></td>
+                <td style="font-weight:600;font-size:13px">31</td>
+                <td><button class="action-btn approve">Approve</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="supplier-cell">
+                    <div class="supplier-initials si-purple">HM</div>
+                    <div>
+                      <div class="supplier-name">Horizon Medical Supplies</div>
+                      <div class="supplier-cat">Healthcare &amp; Pharma</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="unspsc-code">51000000</span><br><span style="font-size:11px;color:var(--text-muted);margin-top:2px;display:inline-block">Medical Equipment</span></td>
+                <td style="font-size:12.5px">Amman, Jordan</td>
+                <td>
+                  <div class="stars-row">
+                    <div class="stars">★★★★<span class="dim">★</span></div>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px">4.5 · 8 reviews</div>
+                </td>
+                <td><span class="badge new-badge">✦ New</span></td>
+                <td style="font-weight:600;font-size:13px">8</td>
+                <td><button class="action-btn">View Profile</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="supplier-cell">
+                    <div class="supplier-initials si-blue">NP</div>
+                    <div>
+                      <div class="supplier-name">NovaPower Industries</div>
+                      <div class="supplier-cat">Energy &amp; Utilities</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="unspsc-code">26000000</span><br><span style="font-size:11px;color:var(--text-muted);margin-top:2px;display:inline-block">Power Generation</span></td>
+                <td style="font-size:12.5px">Doha, Qatar</td>
+                <td>
+                  <div class="stars-row">
+                    <div class="stars">★★★★<span class="dim">★</span></div>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px">4.1 · 63 reviews</div>
+                </td>
+                <td><span class="badge verified">✓ Verified</span></td>
+                <td style="font-weight:600;font-size:13px">63</td>
+                <td><button class="action-btn">View Profile</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bottom Grid -->
+      <div class="bottom-grid">
+
+        <!-- Pending Reviews Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Reviews Awaiting Approval</div>
+            <span class="badge pending">14 pending</span>
+          </div>
+          <div class="review-item">
+            <div class="rev-meta">
+              <div>
+                <div class="rev-company">Gulf Projects LLC → Al-Faris Engineering</div>
+                <div class="rev-supplier-name" style="margin-top:3px">
+                  <span style="color:var(--star)">★★★★★</span>
+                  <span style="font-size:11px;color:var(--text-secondary);margin-left:4px">5.0 — Excellent</span>
+                </div>
+              </div>
+              <div class="proof-tag">
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2H4a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2V6L10 2z"/><path d="M10 2v4h4"/></svg>
+                PO-2024-0892
+              </div>
+            </div>
+            <div class="rev-body">Excellent execution of the foundation works. Delivered on time and within budget. Highly recommended for large civil projects in the region.</div>
+            <div class="rev-actions">
+              <button class="action-btn approve" style="font-size:11px">✓ Approve</button>
+              <button class="action-btn danger" style="font-size:11px">✕ Reject</button>
+              <button class="action-btn" style="font-size:11px">View Contract</button>
+            </div>
+          </div>
+          <div class="review-item">
+            <div class="rev-meta">
+              <div>
+                <div class="rev-company">Oasis Holdings → Mazaya Tech Solutions</div>
+                <div class="rev-supplier-name" style="margin-top:3px">
+                  <span style="color:var(--star)">★★★★</span><span style="color:#DDE1EA">★</span>
+                  <span style="font-size:11px;color:var(--text-secondary);margin-left:4px">4.0 — Good</span>
+                </div>
+              </div>
+              <div class="proof-tag">
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2H4a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2V6L10 2z"/><path d="M10 2v4h4"/></svg>
+                Contract-T-0441
+              </div>
+            </div>
+            <div class="rev-body">Good service delivery overall. Minor delays in phase 2 but resolved promptly by their project manager. Would engage again.</div>
+            <div class="rev-actions">
+              <button class="action-btn approve" style="font-size:11px">✓ Approve</button>
+              <button class="action-btn danger" style="font-size:11px">✕ Reject</button>
+              <button class="action-btn" style="font-size:11px">View Contract</button>
+            </div>
+          </div>
+          <div class="review-item">
+            <div class="rev-meta">
+              <div>
+                <div class="rev-company">Meridian Group → NovaPower Industries</div>
+                <div class="rev-supplier-name" style="margin-top:3px">
+                  <span style="color:var(--star)">★★★</span><span style="color:#DDE1EA">★★</span>
+                  <span style="font-size:11px;color:var(--text-secondary);margin-left:4px">3.5 — Average</span>
+                </div>
+              </div>
+              <div class="proof-tag">
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2H4a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2V6L10 2z"/><path d="M10 2v4h4"/></svg>
+                PO-2024-1133
+              </div>
+            </div>
+            <div class="rev-body">Equipment delivered but installation was delayed by 3 weeks. Communication could be improved. Quality of hardware is good.</div>
+            <div class="rev-actions">
+              <button class="action-btn approve" style="font-size:11px">✓ Approve</button>
+              <button class="action-btn danger" style="font-size:11px">✕ Reject</button>
+              <button class="action-btn" style="font-size:11px">View Contract</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Taxonomy Panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">UNSPSC Taxonomy</div>
+            <button class="action-btn" style="font-size:11px">+ Add Category</button>
+          </div>
+          <div class="tax-item">
+            <div class="tax-left">
+              <div class="tax-dot" style="background:#1A6BF5"></div>
+              <div>
+                <div class="tax-name">Construction &amp; Maintenance</div>
+                <div class="tax-code">72000000</div>
+              </div>
+            </div>
+            <div class="tax-right">
+              <div class="tax-count">312</div>
+              <div class="tax-label">suppliers</div>
+              <div class="tax-bar-wrap"><div class="tax-bar" style="width:100%;background:#1A6BF5"></div></div>
+            </div>
+          </div>
+          <div class="tax-item">
+            <div class="tax-left">
+              <div class="tax-dot" style="background:#059669"></div>
+              <div>
+                <div class="tax-name">IT &amp; Telecom Services</div>
+                <div class="tax-code">81110000</div>
+              </div>
+            </div>
+            <div class="tax-right">
+              <div class="tax-count">248</div>
+              <div class="tax-label">suppliers</div>
+              <div class="tax-bar-wrap"><div class="tax-bar" style="width:80%;background:#059669"></div></div>
+            </div>
+          </div>
+          <div class="tax-item">
+            <div class="tax-left">
+              <div class="tax-dot" style="background:#7C3AED"></div>
+              <div>
+                <div class="tax-name">Medical Equipment</div>
+                <div class="tax-code">51000000</div>
+              </div>
+            </div>
+            <div class="tax-right">
+              <div class="tax-count">176</div>
+              <div class="tax-label">suppliers</div>
+              <div class="tax-bar-wrap"><div class="tax-bar" style="width:56%;background:#7C3AED"></div></div>
+            </div>
+          </div>
+          <div class="tax-item">
+            <div class="tax-left">
+              <div class="tax-dot" style="background:#D97706"></div>
+              <div>
+                <div class="tax-name">Transport &amp; Logistics</div>
+                <div class="tax-code">78000000</div>
+              </div>
+            </div>
+            <div class="tax-right">
+              <div class="tax-count">154</div>
+              <div class="tax-label">suppliers</div>
+              <div class="tax-bar-wrap"><div class="tax-bar" style="width:49%;background:#D97706"></div></div>
+            </div>
+          </div>
+          <div class="tax-item">
+            <div class="tax-left">
+              <div class="tax-dot" style="background:#DC2626"></div>
+              <div>
+                <div class="tax-name">Industrial Machinery</div>
+                <div class="tax-code">23000000</div>
+              </div>
+            </div>
+            <div class="tax-right">
+              <div class="tax-count">128</div>
+              <div class="tax-label">suppliers</div>
+              <div class="tax-bar-wrap"><div class="tax-bar" style="width:41%;background:#DC2626"></div></div>
+            </div>
+          </div>
+          <div class="tax-item">
+            <div class="tax-left">
+              <div class="tax-dot" style="background:#9AA3B2"></div>
+              <div>
+                <div class="tax-name">Office &amp; Facilities</div>
+                <div class="tax-code">44000000</div>
+              </div>
+            </div>
+            <div class="tax-right">
+              <div class="tax-count">94</div>
+              <div class="tax-label">suppliers</div>
+              <div class="tax-bar-wrap"><div class="tax-bar" style="width:30%;background:#9AA3B2"></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /content-area -->
+  </div><!-- /main-wrap -->
+</div><!-- /app -->
+
+<script>
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+// Tab switching
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+// Nav item switching
+document.querySelectorAll('.nav-item').forEach(n=>{
+  n.addEventListener('click',function(e){
+    e.preventDefault();
+    document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+    if(window.innerWidth<=768) closeSidebar();
+  });
+});
+</script>
+</body>
+</html>
